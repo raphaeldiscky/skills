@@ -17,6 +17,15 @@ for the end. I want to track the work step by step and revert any one step on it
 - A milestone is a working, self-contained step: a layer done, a test going green, a refactor finished before the
   feature that needs it.
 - One logical change per commit; never bundle unrelated changes.
+- Commit only changes meant for main: no debug code, experiments, personal notes or temp files. Leave those
+  uncommitted and name them when you finish.
+- A push to a PR or remote branch means it is ready to merge into main: scope done, tests green, description
+  current. Not ready means don't push. No draft or WIP PRs; in a stack, each PR is ready on its own.
+- Validation belongs at pre-push, not pre-commit: small commits run the commit hook often, so a slow pre-commit
+  hook slows every step. Before the first commit in a repo, check for commit-time hooks
+  (`lefthook.yml` `pre-commit:`, `.husky/pre-commit`, `.pre-commit-config.yaml`, `core.hooksPath`,
+  `.git/hooks/pre-commit`). If they run lint, tests or builds, ask the user to move them to pre-push first. Never skip a
+  hook with `--no-verify`.
 - Push and open PRs once the work is ready; don't wait for my go-ahead. Force-push still needs an explicit ask.
 
 ## Branches and syncing main
