@@ -96,6 +96,6 @@ proposed → accepted → deprecated or superseded
 ```
 
 - Mark a decision accepted only when agreement or project evidence supports it. Add a dated History entry for each status change.
-- Correct factual errors with a dated History entry while preserving the original decision's context.
+- When a fact under a decision changes (a rename, a replaced component, a later decision that narrows it), correct the Context, Decision and Consequences in place so the record reads true today. Keep rejected alternatives as written, mark the date as revised, and add a dated History entry saying what changed and why.
 - When a decision is replaced, create a new record and link both records; mark the old one superseded.
 - Mark a decision deprecated when it no longer applies and has no replacement.
