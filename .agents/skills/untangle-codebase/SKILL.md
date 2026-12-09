@@ -53,6 +53,7 @@ Go through the codebase asking one thing: **should these pieces change together?
 - Stable code that imports something more volatile: the stable code has to change whenever the volatile code does (stable dependencies).
 - A general function with a parameter only one workflow understands: the function has to change whenever that workflow does (caller vocabulary).
 - A shallow module: its interface changes whenever its internals do, so its callers change with it (deep modules).
+- Backend names taken from the frontend's words instead of the schema's: the UI is renamed freely, so a copy change forces a backend rename or leaves the two disagreeing (backend vocabulary). Rename to the database and backend terms. An API field, endpoint or event name is an outward contract (step 2).
 
 **Surplus:** pieces with no reason of their own to change.
 
