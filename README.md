@@ -13,6 +13,8 @@ Choose the topics you want to adopt:
 | Rule | Covers |
 | --- | --- |
 | [Engineering principles](.agents/rules/engineering-principles.md) | Research, complete and maintainable design, appropriate patterns, dependency usage, and verification. |
+| [Enforcement ladder](.agents/rules/enforcement-ladder.md) | Enforce a requirement with the earliest check that can hold it (shape, static analysis, tests, formal methods, runtime, agent guardrails), and write rules only for what no check can decide. |
+| [Backend naming](.agents/rules/backend-naming.md) | Name backend code, API fields and events after the database design and backend terms, never the frontend's. |
 | [GitHub workflow](.agents/rules/github-workflow.md) | Commit identity and cadence, branch and main-sync rules, PR creation and assignment, and PR edits with `gh pr edit`. |
 | [Stacked PRs](.agents/rules/stacked-prs.md) | Structure and manage dependent PRs with gh-stack. |
 | [Git worktrees](.agents/rules/git-worktrees.md) | Create worktrees only when approved (branches need no approval), and copy ignored environment files into a worktree. |

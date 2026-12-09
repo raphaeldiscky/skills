@@ -57,7 +57,8 @@ node $CL check --issue 42                      # where the issue departs from fo
    - If it is partly built, add a `note` with what exists and narrow the work to the rest.
 4. **Pass the gates** ([gates.md](gates.md)).
    - **Database or backend design:** before a migration, a schema, an API or event contract, a service's
-     behaviour or seed data, ask the user. Ask once per item, name what changes, and wait for a yes.
+     behaviour or seed data, ask the user. Ask once per item, name what changes, and wait for a yes. Name it in
+     database and backend terms, never the screen's words.
    - **Frontend:** the project's Claude Design canvas and design system artifacts are the source of truth. Never
      change frontend code before the canvas shows the change and the user has approved it.
 5. **Build** under the project's own rules: its branch, commits, tests, and PR conventions.
