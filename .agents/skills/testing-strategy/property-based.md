@@ -101,6 +101,26 @@ func FuzzDecode(f *testing.F) {
 - **A crasher** lands in `testdata/fuzz/FuzzDecode/`. Commit it, and it becomes a permanent seed.
 - `rapid.MakeFuzz` turns a property into a fuzz target when coverage guidance would help.
 
+## Differential: old vs new
+
+The oracle shape, with the old implementation as the oracle. Use it when you replace code that callers already
+rely on: a rewrite of a critical path, a swapped library, engine or store, or a new service taking over a legacy
+endpoint. Comparing the two finds behavior nobody wrote down, which tests written from the new code's point of
+view can't.
+
+1. **Run both on the same inputs:** generated inputs (a property: `new(x) == old(x)`), the existing example
+   cases, and recorded real inputs with personal data removed.
+2. **Name every allowed difference.** Normalize what may legitimately differ (ordering, timestamps, ids, float
+   formatting) before comparing, and list each one. Never loosen the comparison just to get green.
+3. **Each unexplained difference is a decision:** a bug in the new code, or an old bug. Ask the user whether to
+   keep the old behavior or fix it, and record the answer as an example test.
+4. **Shadow the call in production** when tests can't reach real data: the old path still answers, the new one
+   runs alongside, and mismatches are logged, as GitHub's Scientist does ([sources.md](sources.md)). Sample the
+   calls if the new path is costly. Shadow only code without side effects: the new path must not write, send or
+   charge.
+5. **Remove the old path and the comparison** once the inputs that matter have run with no mismatch. The example
+   tests from step 3 then hold the behavior.
+
 ## Agent-written properties
 
 An agent can propose properties from types, docstrings and comments. In one study, about half of the

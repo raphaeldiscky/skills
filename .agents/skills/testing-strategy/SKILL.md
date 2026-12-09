@@ -1,6 +1,6 @@
 ---
 name: testing-strategy
-description: Use when deciding which tests a change needs, writing them, or judging whether a test suite is strong enough, in any language. Triggers include a contract with several implementations (gateways, providers, adapters, a fake), a stored status that moves (order, invoice, job), a pure rule (round trip, money split, idempotency key), untrusted input reaching a parser, rendered output (templates, generated docs), an API other teams or apps consume, a protocol that crosses services, races writers or is delivered at least once or out of order, and your own distributed runtime. Also for flaky, mock-heavy, or high-coverage-but-weak suites.
+description: Use when deciding which tests a change needs, writing them, or judging whether a test suite is strong enough, in any language. Triggers include a contract with several implementations (gateways, providers, adapters, a fake), a stored status that moves (order, invoice, job), a pure rule (round trip, money split, idempotency key), untrusted input reaching a parser, rendered output (templates, generated docs), an API other teams or apps consume, a protocol that crosses services, races writers or is delivered at least once or out of order, your own distributed runtime, and a rewrite or replacement of code that callers already rely on. Also for flaky, mock-heavy, or high-coverage-but-weak suites.
 ---
 
 # Testing strategy
@@ -31,6 +31,7 @@ Each row names the trigger to look for in the code. "Skip when" names what is en
 | **State-machine model test** | A row stores a status that moves, and more than one writer can move it | Order, invoice, payment, delivery, subscription, job status | The status is derived, never stored; a two-value flag with one writer | [state-machine.md](state-machine.md) |
 | **Property-based** | A pure function's rule fits in one sentence | Cursor or serialization round trip; splitting money; idempotency key derivation; a fast path that must agree with a slow one (differential testing) | The rule is a hand-fixed table (prices, tax bands, grade boundaries): examples | [property-based.md](property-based.md) |
 | **Fuzzing** | Untrusted bytes reach a parser | Token or JWT parsing; webhook payload and signature checks; file upload decoders; query or filter parsers | Input is typed and validated before it reaches the code | [property-based.md](property-based.md#fuzzing) |
+| **Differential (old vs new)** | You replace an implementation that callers already rely on | A rewrite of a critical path; swapping a library, engine or store; a new service taking over a legacy endpoint | The old behavior is being dropped on purpose: test the new behavior | [property-based.md](property-based.md#differential-old-vs-new) |
 | **Golden files** | The code renders an artifact a reviewer should see whole | Email templates; generated docs; schema snapshots; CLI output | The output is small enough to assert inline | [baseline.md](baseline.md#golden-files) |
 | **Provider conformance / consumer-driven contracts** | An API has consumers you do not deploy with | A public REST API with an OpenAPI spec; mobile app versions in the wild; another team's service or message consumer | Consumers ship in the same deploy: integration tests | [contract-testing.md](contract-testing.md) |
 | **Formal spec + trace replay** | A protocol crosses services, races writers, is delivered at least once or out of order, or must survive a crash between steps | Outbox and inbox delivery; a workflow or saga engine with leases; usage to billing with corrections; refunds across provider and ledger; a credit reserve and release | CRUD around one status machine: the model test | [formal-spec.md](formal-spec.md) |
@@ -42,8 +43,8 @@ Tools for each strategy in Go, Python, TypeScript, Rust and Java: [tools.md](too
 ## 2. Escalation tiers
 
 1. **Every project:** the baseline.
-2. **When the shape appears:** the case catalog, model test, property, fuzz target, golden file or contract
-   test that the trigger names. A service usually has several.
+2. **When the shape appears:** the case catalog, model test, property, fuzz target, differential test, golden
+   file or contract test that the trigger names. A service usually has several.
 3. **Named protocols only:** formal spec + replay, or deterministic simulation. List the protocols that get
    this tier in an ADR, with a dated entry, before writing their code. Most services never need it.
 
