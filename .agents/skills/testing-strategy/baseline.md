@@ -17,6 +17,20 @@ Always. Every other strategy builds on this one.
 - A fake that other tests rely on must pass the same contract suite as the real implementations
   ([case-catalog.md](case-catalog.md)). Otherwise every test built on it can be wrong together.
 
+## The mix
+
+Size each test by what the code does, not by a quota:
+
+- **Code that reads or writes a store, a queue or another service:** an integration test through the public
+  surface, on real infrastructure (below).
+- **Pure logic** (a rule, a calculation, a parser): narrow unit tests and properties. They run in milliseconds and
+  point straight at the bug. Pure code needs no mocks; a test that needs one is not testing pure code.
+- **End-to-end:** a few, one per critical user journey (sign up, pay, the core workflow), not one per feature.
+  They are the slowest and flakiest tests, so they guard the journeys and leave the details to the tests above.
+
+Google aims for roughly 80% unit, 15% integration and 5% end-to-end tests by count, but teams define "unit"
+differently, so let the split follow from the code ([sources.md](sources.md)).
+
 ## Real infrastructure
 
 - Code that reads or writes a database, queue or cache is tested on the same engine and major version, started in
