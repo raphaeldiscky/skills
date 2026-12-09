@@ -73,7 +73,7 @@ Some special cases are real requirements: retries with backoff at network bounda
 
 **4. Redesign from first principles**
 
-Work out the fixes as if the system had known today's requirements from the start. This describes the target, not a rewrite: reach it in steps, with the old and new shapes running side by side where needed (parallel change, strangler fig). Look for the one fix behind several problems, which often looks nothing like them. Don't fix special cases one by one.
+Work out the fixes as if the system had known today's requirements from the start. This describes the target, not a rewrite: reach it in steps, with the old and new shapes running side by side where needed (parallel change, strangler fig). While both run, compare their outputs on the same inputs (differential testing) before the old one goes. Look for the one fix behind several problems, which often looks nothing like them. Don't fix special cases one by one.
 
 Ask the same thing of every fix, even one that looks better in the code: pieces that change together end up together, pieces that don't aren't tied, and everything depends on what changes less.
 
