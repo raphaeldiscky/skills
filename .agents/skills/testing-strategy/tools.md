@@ -11,6 +11,7 @@ flag.
 | Stateful / model-based | rapid `T.Repeat` | Hypothesis `RuleBasedStateMachine` | fast-check `fc.commands` + `modelRun` / `asyncModelRun` | proptest-state-machine | jqwik `ActionChain` |
 | Fuzzing | `go test -fuzz` (built in) | Atheris | Jazzer.js (open-source maintenance stopped; check its status) | cargo-fuzz | Jazzer |
 | Golden / snapshot | gotest.tools `golden`, goldie | syrupy | Vitest / Jest snapshots, `toMatchFileSnapshot` | insta | ApprovalTests.Java |
+| Inline snapshot (expect test) | autogold `Expect` | inline-snapshot | Vitest / Jest `toMatchInlineSnapshot` | insta inline (`@"…"`) | ApprovalTests.Java inline approvals |
 | Mutation | gremlins (check diff support in your version) | mutmut, Cosmic Ray | StrykerJS | cargo-mutants (`--in-diff`) | PIT (pitest) |
 | Consumer-driven contracts | pact-go | pact-python | pact-js | pact_consumer (pact-rust) | pact-jvm |
 | Deterministic simulation | no standard library: in-process services with a controlled broker and clock, or Antithesis | — | — | turmoil, madsim | — |
