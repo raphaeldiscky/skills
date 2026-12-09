@@ -20,7 +20,7 @@ a later one never replaces an earlier one.
    larger tests are slower and flakier. Golden files, fuzzing, model-based, differential and contract tests where
    the code calls for them, and mutation testing to check the tests would catch a bug.
 4. **Formal methods,** only for named protocols where orderings and crashes decide correctness: model checking
-   (TLA+, Quint), SMT solvers (Z3), proof assistants (Lean, Coq), design by contract. A model checker proves the
+   (TLA+, Quint), SMT solvers (Z3), proof assistants (Lean, Rocq), design by contract. A model checker proves the
    model, not the code, so replay its traces against the code.
 5. **Runtime, alongside every layer above,** because only it sees real traffic: assertions and invariants,
    deterministic simulation, record and replay, tracing and observability, feature flags and canary releases.
