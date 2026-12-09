@@ -56,6 +56,8 @@ The test: Every changed line should trace directly to the user's request.
 
 Verify required behavior, realistic failure cases, and relevant nonfunctional requirements using checks appropriate to the change. Report anything that remains unverified.
 
+When something must keep holding after this change, prefer a check that enforces it (a type, a lint rule, a test) to a comment or a rule. See the enforcement ladder.
+
 Transform tasks into verifiable goals:
 
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
