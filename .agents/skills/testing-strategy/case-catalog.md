@@ -10,6 +10,7 @@ every flow through a service. A rendered doc shows reviewers which rule holds wh
 - [Validation and the production gate](#validation-and-the-production-gate)
 - [Harnesses and the run](#harnesses-and-the-run)
 - [The locked doc](#the-locked-doc)
+- [In an app](#in-an-app)
 - [Adding a case](#adding-a-case)
 
 ## When to use
@@ -163,6 +164,18 @@ func Compare(committed []byte, body string) error {
 	return ErrStale
 }
 ```
+
+## In an app
+
+The same model holds an iOS and Android app to one list.
+
+- **Each platform is a subject**, and the production gate runs per platform.
+- **Platform adapters** (location, battery) get device harnesses: the conformance cases run against the fakes on
+  the host and against each platform's adapter on an emulator or simulator.
+- **Flow cases are checked by UI flows.** A built flow names its UI flow file, tagged with the case id; a test
+  fails a case without its file and a file whose tag names no built case.
+- **n/a names a platform limit**, such as "the iOS Simulator reports no battery level". A flow not built on one
+  platform yet is planned, not n/a.
 
 ## Adding a case
 

@@ -24,3 +24,17 @@ These tools don't depend on the code's language:
 | Formal spec + traces | Quint (writes ITF), TLA+ with TLC or Apalache (Apalache writes ITF), P |
 | Reading ITF traces | itf-go (Go); quint-connect (Rust, with TypeScript and Elixir ports); or a small JSON decoder |
 | Black-box fault injection on a cluster | Jepsen |
+
+## Mobile apps
+
+For an iOS and Android app, and a Kotlin Multiplatform one in particular. Checked in December 2026.
+
+| Strategy | Kotlin Multiplatform (shared code) | Android | iOS |
+| --- | --- | --- | --- |
+| Unit tests | kotlin-test and kotlinx-coroutines-test in `commonTest`, run on every target | the shared tests on the JVM host; JUnit for app code | the shared tests on the simulator; XCTest or Swift Testing for Swift code |
+| Property-based | kotest-property, on every target | the shared properties | the shared properties |
+| Golden / snapshot | none shared: renderers differ, so each platform keeps its own goldens | Roborazzi on Robolectric, no emulator | swift-snapshot-testing |
+| Device conformance (case catalog) | the cases in a test-support module | instrumented tests drive the platform adapters | an XCTest harness calls the shared runner |
+| UI flows | Maestro: one YAML flow for both platforms, matched on shared test ids | Compose UI test or Espresso, in process | XCUITest, in process |
+
+Keep test ids and copy in shared code, and fail a literal id with a lint rule, so the two apps can't drift apart.
