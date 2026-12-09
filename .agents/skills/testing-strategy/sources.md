@@ -30,6 +30,7 @@ Evidence types:
 | Metamorphic relations help where exact expected outputs are unknown | Segura et al., [A Survey on Metamorphic Testing](https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf), TSE 2016 | Study |
 | Deterministic simulation: one seed, injected faults, exact replay | [FoundationDB testing](https://apple.github.io/foundationdb/testing.html); [TigerBeetle VOPR](https://docs.tigerbeetle.com/about/vopr) | Industry |
 | Golden files with one `-update` path, a reviewed diff, and a rerun | [gotest.tools golden](https://pkg.go.dev/gotest.tools/v3/golden) and similar libraries | Practitioner |
+| Expect tests: the tool writes the output into the test, and a change shows up as a diff to accept or reject | Somers, [What if writing tests was a joyful experience?](https://blog.janestreet.com/the-joy-of-expect-tests/), Jane Street | Industry |
 | Consumer-driven contracts, provider states, `can-i-deploy` | [Pact documentation](https://docs.pact.io/) | Practitioner |
 | Start with the cheapest strategy that catches the risk, and escalate on an observable trigger | This skill; the codebase it was distilled from applies it as a two-tier policy (catalog and model tests everywhere, specs for named protocols) | Inference |
 | Generated runs should assert what they reached, or a green run may have tested nothing | This skill, from trace-replay practice | Inference |

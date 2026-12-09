@@ -64,6 +64,10 @@ Test these patterns first: empty handlers, catch-all handlers, log-and-continue,
 **Use when** the code renders an artifact that a reviewer should see whole: email templates, generated docs, a
 schema snapshot, CLI output. **Skip when** the output fits in an inline assertion.
 
+Between the two sits an inline snapshot (an expect test): the expected output lives in the test file, the tool
+writes it on the first run and rewrites it on update, and you review the diff like any other code
+([tools.md](tools.md)).
+
 - Keep the expected output in `testdata/golden/…`. The test compares against it, and one `-update` flag (or an
   environment variable) rewrites it. Go test flags are per package, so define the flag in each package that uses it.
 - Scope an update with `-run`. Read the diff, run again without the flag, and commit both files.
