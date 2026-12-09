@@ -35,7 +35,12 @@ The rule holds when a frontend item turns out to need one of these. Ask once per
 - the service;
 - the endpoint or message;
 - the migration;
+- the new names, in database and backend terms;
 - the options, with your recommendation.
+
+Name new tables, columns, endpoints, fields and events in the database's and backend's terms, never in the words
+the screen or the checklist item uses. The frontend maps backend names to its labels, so a UI rename never reaches
+the backend.
 
 Until it is approved, the item stays open with a note. Never mock the missing backend to unblock the frontend.
 
