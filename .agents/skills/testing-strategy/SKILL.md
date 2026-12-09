@@ -9,6 +9,10 @@ Choose tests by the shape of the code. Start with the cheapest strategy that can
 only when the code shows the trigger. Every strategy here holds the real code to something written down apart
 from it: a list of cases, a table, a property, a spec. A test that only restates the code proves nothing.
 
+Before a test, check whether the bug can be ruled out earlier: a type that makes the illegal state
+unrepresentable, parsing at the edge, or a lint rule. Those hold for every input with no test to maintain. Test
+what they can't rule out.
+
 ## 0. Follow the project first
 
 - Read the project's test conventions, ADRs, helpers and CI before adding anything. Use its runner, helpers,
@@ -25,7 +29,7 @@ Each row names the trigger to look for in the code. "Skip when" names what is en
 | **Baseline** | Always | Behavior through the public surface, real database in a container, every error and refusal path | Never | [baseline.md](baseline.md) |
 | **Case catalog** | One contract has ≥2 implementations (a fake counts), or flows need tracking toward production | Payment gateways behind one port; email or SMS providers plus a fake; LLM vendors behind one interface; storage backends | One implementation and no fake: plain tests | [case-catalog.md](case-catalog.md) |
 | **State-machine model test** | A row stores a status that moves, and more than one writer can move it | Order, invoice, payment, delivery, subscription, job status | The status is derived, never stored; a two-value flag with one writer | [state-machine.md](state-machine.md) |
-| **Property-based** | A pure function's rule fits in one sentence | Cursor or serialization round trip; splitting money; idempotency key derivation; a fast path that must agree with a slow one | The rule is a hand-fixed table (prices, tax bands, grade boundaries): examples | [property-based.md](property-based.md) |
+| **Property-based** | A pure function's rule fits in one sentence | Cursor or serialization round trip; splitting money; idempotency key derivation; a fast path that must agree with a slow one (differential testing) | The rule is a hand-fixed table (prices, tax bands, grade boundaries): examples | [property-based.md](property-based.md) |
 | **Fuzzing** | Untrusted bytes reach a parser | Token or JWT parsing; webhook payload and signature checks; file upload decoders; query or filter parsers | Input is typed and validated before it reaches the code | [property-based.md](property-based.md#fuzzing) |
 | **Golden files** | The code renders an artifact a reviewer should see whole | Email templates; generated docs; schema snapshots; CLI output | The output is small enough to assert inline | [baseline.md](baseline.md#golden-files) |
 | **Provider conformance / consumer-driven contracts** | An API has consumers you do not deploy with | A public REST API with an OpenAPI spec; mobile app versions in the wild; another team's service or message consumer | Consumers ship in the same deploy: integration tests | [contract-testing.md](contract-testing.md) |
