@@ -76,6 +76,8 @@ Work out the fixes as if the system had known today's requirements from the star
 
 Ask the same thing of every fix, even one that looks better in the code: pieces that change together end up together, pieces that don't aren't tied, and everything depends on what changes less.
 
+Prefer fixes that make the wrong change hard to write, such as a type that makes an illegal state unrepresentable or one module that owns a rule, over a convention callers must remember.
+
 Keep observable behavior and cost the same. Moving code can change initialization order, transaction and lock boundaries, concurrency, re-renders, lazy loading, round trips and query counts.
 
 Write each fix above the problems it solves, as in the [decision log example](#decision-log-example). Rank the fixes by how many problems each removes and how risky it is.
@@ -86,7 +88,7 @@ Show the user the ranked decision log and wait. They approve, prune or reorder i
 
 **6. Fix what was approved**
 
-Wherever coverage is thin, first pin current behavior at the boundaries with characterization tests that fail on a regression. Do this whether or not the user chose Tests. Then fix in small steps, each one behavior-preserving, with the tests green and its own commit, so any step can be released or rolled back alone. Keep structure changes and behavior changes in separate commits. Prefer automated refactors (LSP or IDE rename and move, `ast-grep`, codemods) over hand edits for mechanical moves.
+Wherever coverage is thin, first pin current behavior at the boundaries with characterization tests that fail on a regression. Do this whether or not the user chose Tests. Then fix in small steps, each one behavior-preserving, with the tests green and its own commit, so any step can be released or rolled back alone. Keep structure changes and behavior changes in separate commits. Prefer automated refactors (LSP or IDE rename and move, `ast-grep`, codemods) over hand edits for mechanical moves. When a fix rests on a convention (one layer must not import another, a status changes only through one function), lock it in with a check that fails the build: an import-boundary or dependency rule (such as `dependency-cruiser`, `import-linter`, `depguard`, ArchUnit), a custom lint or Opengrep rule, or a type. A new tool is a dependency, so it goes through the approval gate.
 
 Remove the special cases the redesign makes unnecessary, and keep the ones the system still needs. Don't go looking for bugs separately. When a bug turns up, log it and fix it in its own commit with a test that failed first.
 
