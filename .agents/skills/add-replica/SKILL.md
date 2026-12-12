@@ -1,6 +1,6 @@
 ---
 name: add-replica
-description: Keeps a service's copy of another service's data correct when the copy is fed by events. Covers full-state snapshot events with a version guard, a daily manifest of versions from the owner in pages that each carry their key range (so a copy stores no run state), the four kinds of drift (missing, behind, ahead, orphan), targeted repair, orphans that are marked and never deleted, a guard against mass orphaning, and the alerts. Use when a service starts copying another service's data from events, when a copy has drifted or lost events, when an operator must resend a key, or when deciding what happens to a copy whose owner row is gone.
+description: Keeps a live, eventually consistent copy of a table another service owns, in a system where each table has one source of truth and other services hold a read model fed by event-carried state. Covers live sync by full-state snapshot events with a version guard, a daily drift check by a manifest of versions from the owner in pages that each carry their key range (so a copy stores no run state), the four kinds of drift (missing, behind, ahead, orphan), targeted repair, orphans that are marked and never deleted, a guard against mass orphaning, and the alerts. Use when a service needs another service's data or starts copying it from events, when a copy is out of sync, when a copy has drifted or lost events, when an operator must resend a key, or when deciding what happens to a copy whose owner row is gone.
 ---
 
 # Add a replica (an event-fed copy that checks itself)
@@ -12,6 +12,35 @@ compares, and only what drifted is sent again.
 
 Use the project's own outbox, broker and scheduler. Where the project already has a library for this, use it and
 skip to the checklist.
+
+## How a copy stays in step
+
+Two parts, and each does one job.
+
+- **Live sync** is the full-state snapshot event. The owner bumps the version and writes the event to its outbox in
+  the transaction that made the change; the copy upserts it behind the version guard. A snapshot holds the whole
+  state, so the newest one wins whatever order events arrive in, and a repeat changes nothing. That alone makes the
+  copy eventually consistent.
+- **The daily manifest** is the drift check, for what events cannot guarantee: a lost or dead-lettered message, a
+  bug in an old apply, a reset copy.
+
+`synced_at` belongs to the drift check only: it says when the keyed row was last written, so a row written after
+the manifest was read is never judged ahead or orphaned by it. It plays no part in live sync; the version guard
+never reads it.
+
+## Columns
+
+A copy is one **keyed table** (one row per key the manifest lists) and sometimes more tables under it, written in
+the same transaction as the keyed row.
+
+| Table                  | Carries                                  | Why                                                 |
+| ---------------------- | ---------------------------------------- | --------------------------------------------------- |
+| The keyed table        | the version, `synced_at`, `orphaned_at`  | the guard, the drift check and every read use them  |
+| Every other copy table | the version, if its own upsert guards it | nothing else reads a mark there                     |
+
+Never put `synced_at` or `orphaned_at` on a table that is not the keyed one. The check compares and marks the keyed
+row only, so there the column would be written and never read, and a column nothing reads should not exist. Reads
+refuse an orphaned key by joining the keyed table, never through a second mark.
 
 ## The parts
 
@@ -25,7 +54,8 @@ skip to the checklist.
 1. **Full-state snapshots.** Each event carries the key's whole state and its version, published through the
    transactional outbox in the transaction that changed it. Never a delta.
 2. **Version guard on every upsert.** `ON CONFLICT ... DO UPDATE ... WHERE copy.version < EXCLUDED.version`, so a
-   stale or repeated event changes nothing and order does not matter. The upsert also sets `synced_at = now()`.
+   stale or repeated event changes nothing and order does not matter. The keyed table's upsert also sets
+   `synced_at = now()`.
 3. **One consumer path.** The copy is written only by the snapshot handler. No second writer, no direct read of
    the owner's schema.
 4. **Daily manifest, each page with its key range.** The owner lists every key with its version in key order, a page
@@ -81,16 +111,18 @@ skip to the checklist.
 ## Checklist
 
 - [ ] The snapshot event carries full state and a version, and goes through the outbox.
-- [ ] The copy table has the version, `synced_at` and, on the keyed table, `orphaned_at`.
-- [ ] The upsert has the version guard, sets `synced_at`, and clears `orphaned_at`.
+- [ ] The keyed table has the version, `synced_at` and `orphaned_at`; no other copy table has either mark.
+- [ ] The keyed upsert has the version guard, sets `synced_at`, and clears `orphaned_at`; the other tables are
+      written only after it changed a row, in the same transaction.
 - [ ] One predicate refuses an orphaned key on every read and write that decides access, and on every sweep.
 - [ ] Tests: a stale snapshot changes nothing; an orphaned key refuses; nothing is deleted; sweeps hold; a key
       listed again returns. Run a negative control: remove the predicate and watch the refusal test fail.
 - [ ] Tests for the run: any delivery order with repeats marks the same rows (a property test); a missing page
       leaves its range unswept; a row synced after the run began is never marked; a page older than a mark does not
       clear it; the mass guard holds; uuid and text keys order the same on both sides.
-- [ ] No table for the check: the only stored state is the version, `synced_at` and `orphaned_at` on the copy's rows.
-- [ ] A static check, where the stack allows one, that every upsert into a copy table has the guard.
+- [ ] No table for the check: the only stored state is the version, `synced_at` and `orphaned_at` on the keyed rows.
+- [ ] A static check, where the stack allows one, that every upsert into a copy table has the guard, and that no
+      table but the keyed one has `synced_at` or `orphaned_at`.
 - [ ] Both alerts, with rule tests and a runbook that names the republish command.
 - [ ] An end-to-end run on the real stack: delete a copy row, set a version back, remove a key at the owner, run
       the manifest, and see each repaired or marked, counted and alerted.
